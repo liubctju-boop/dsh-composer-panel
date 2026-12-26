@@ -1,0 +1,39 @@
+diff --git a/client.js b/client.js
+index 482e370..bf08920 100644
+--- a/client.js
++++ b/client.js
+@@ -724,2 +724,5 @@ window.__ModuleLoader__.load({
+ }
++.ktu-pill.ktu-compact { padding-inline: 3px; gap: 4px; }
++.ktu-compact :is(.ktu-glyph,.ktu-sep,.ktu-chevron) { display: none; }
++.ktu-compact :is(.ktu-name,.ktu-label,.ktu-stale) { display: inline; }
+ @media (prefers-reduced-motion: reduce) {
+@@ -1044,3 +1047,3 @@ window.__ModuleLoader__.load({
+     function createKlingUsage(ctx, t) {
+-      return function KlingTokenUsage() {
++      return function KlingTokenUsage({ compact = false }) {
+         const [snapshot, setSnapshot] = useState(null)
+@@ -1392,3 +1395,3 @@ window.__ModuleLoader__.load({
+           type: 'button',
+-          className: 'ktu-pill',
++          className: compact ? 'ktu-pill ktu-compact' : 'ktu-pill',
+           'data-kling-token-usage-trigger': '',
+@@ -1427,8 +1430,12 @@ window.__ModuleLoader__.load({
+         const KlingTokenUsage = createKlingUsage(ctx, t)
+-        ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
+-          name: 'conversation.session.header.actions',
+-          id: 'kling-token-usage',
+-          order: 10,
+-          label: () => t('title'),
+-        }, KlingTokenUsage))
++        const panel = 'composer.panel.usage'
++        const dock = 'conversation.composer.dock'
++        const item = { id: 'kling-token-usage', order: 4, label: () => t('title') }
++        const subscribe = fn => ctx.slots.subscribe(panel, fn)
++        const grouped = () => !!ctx.slots.spec(panel)
++        function Standalone() {
++          return React.useSyncExternalStore(subscribe, grouped) ? null : h(KlingTokenUsage)
++        }
++        ctx.slots.inject(panel, () => ctx.slots.register({ name: panel, ...item }, KlingTokenUsage))
++        ctx.slots.inject(dock, () => ctx.slots.register({ name: dock, ...item }, Standalone))
+       },

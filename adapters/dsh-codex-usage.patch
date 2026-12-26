@@ -1,0 +1,39 @@
+diff --git a/client.js b/client.js
+index dbe3632..f8ac730 100644
+--- a/client.js
++++ b/client.js
+@@ -521,2 +521,5 @@ window.__ModuleLoader__.load({
+ }
++.cxu-pill.cxu-compact { padding-inline: 3px; gap: 4px; }
++.cxu-compact :is(.cxu-glyph,.cxu-sep,.cxu-reset,.cxu-label-full,.cxu-chevron) { display: none; }
++.cxu-compact :is(.cxu-name,.cxu-label-compact) { display: inline; }
+ @media (prefers-reduced-motion: reduce) {
+@@ -807,3 +810,3 @@ window.__ModuleLoader__.load({
+     function createCodexUsage(ctx, t) {
+-      return function CodexUsage() {
++      return function CodexUsage({ compact = false }) {
+         const [snapshot, setSnapshot] = useState(null)
+@@ -1097,3 +1100,3 @@ window.__ModuleLoader__.load({
+           type: 'button',
+-          className: 'cxu-pill',
++          className: compact ? 'cxu-pill cxu-compact' : 'cxu-pill',
+           'data-codex-usage-trigger': '',
+@@ -1139,8 +1142,12 @@ window.__ModuleLoader__.load({
+         const CodexUsage = createCodexUsage(ctx, t)
+-        ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
+-          name: 'conversation.composer.dock',
+-          id: 'codex-usage',
+-          order: 2,
+-          label: () => t('title'),
+-        }, CodexUsage))
++        const panel = 'composer.panel.usage'
++        const dock = 'conversation.composer.dock'
++        const item = { id: 'codex-usage', order: 2, label: () => t('title') }
++        const subscribe = fn => ctx.slots.subscribe(panel, fn)
++        const grouped = () => !!ctx.slots.spec(panel)
++        function Standalone() {
++          return React.useSyncExternalStore(subscribe, grouped) ? null : h(CodexUsage)
++        }
++        ctx.slots.inject(panel, () => ctx.slots.register({ name: panel, ...item }, CodexUsage))
++        ctx.slots.inject(dock, () => ctx.slots.register({ name: dock, ...item }, Standalone))
+       },

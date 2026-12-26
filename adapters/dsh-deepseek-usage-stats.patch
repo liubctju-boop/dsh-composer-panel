@@ -1,0 +1,39 @@
+diff --git a/client.js b/client.js
+index fd6dee8..1c85c86 100644
+--- a/client.js
++++ b/client.js
+@@ -605,2 +605,5 @@ window.__ModuleLoader__.load({
+ }
++.dsu-pill.dsu-compact { padding-inline: 3px; gap: 4px; }
++.dsu-compact :is(.dsu-glyph,.dsu-sep,.dsu-chevron) { display: none; }
++.dsu-compact :is(.dsu-name,.dsu-label,.dsu-stale) { display: inline; }
+ @media (prefers-reduced-motion: reduce) {
+@@ -883,3 +886,3 @@ window.__ModuleLoader__.load({
+     function createDeepSeekUsage(ctx, t) {
+-      return function DeepSeekUsage() {
++      return function DeepSeekUsage({ compact = false }) {
+         const [snapshot, setSnapshot] = useState(null)
+@@ -1256,3 +1259,3 @@ window.__ModuleLoader__.load({
+           type: 'button',
+-          className: 'dsu-pill',
++          className: compact ? 'dsu-pill dsu-compact' : 'dsu-pill',
+           'data-deepseek-usage-trigger': '',
+@@ -1291,8 +1294,12 @@ window.__ModuleLoader__.load({
+         const DeepSeekUsage = createDeepSeekUsage(ctx, t)
+-        ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
+-          name: 'conversation.composer.dock',
+-          id: 'deepseek-usage',
+-          order: 3,
+-          label: () => t('title'),
+-        }, DeepSeekUsage))
++        const panel = 'composer.panel.usage'
++        const dock = 'conversation.composer.dock'
++        const item = { id: 'deepseek-usage', order: 3, label: () => t('title') }
++        const subscribe = fn => ctx.slots.subscribe(panel, fn)
++        const grouped = () => !!ctx.slots.spec(panel)
++        function Standalone() {
++          return React.useSyncExternalStore(subscribe, grouped) ? null : h(DeepSeekUsage)
++        }
++        ctx.slots.inject(panel, () => ctx.slots.register({ name: panel, ...item }, DeepSeekUsage))
++        ctx.slots.inject(dock, () => ctx.slots.register({ name: dock, ...item }, Standalone))
+       },

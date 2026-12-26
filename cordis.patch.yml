@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-composer-panel
+      name: dsh-composer-panel
+      config: {}

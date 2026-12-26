@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Composer panel",
+    "description": "Group compatible usage widgets on one line and collapse other extension rows. Drag the handles or use arrow keys to reorder locally. The panel stays hidden without compatible widgets. Handles appear for groups of two or more. No usage data is collected."
+  }
+}
